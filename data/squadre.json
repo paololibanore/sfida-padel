@@ -1,10 +1,16 @@
 {
   "a": {
     "nome": "Alice e Tony",
-    "giocatori": ["Alice", "Tony"]
+    "giocatori": [
+      "Alice",
+      "Tony"
+    ]
   },
   "b": {
     "nome": "Pietro e Matti",
-    "giocatori": ["Pietro", "Matti"]
+    "giocatori": [
+      "Pietro",
+      "Matti"
+    ]
   }
 }
