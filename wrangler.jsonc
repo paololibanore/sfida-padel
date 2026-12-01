@@ -1,0 +1,12 @@
+// Pubblicazione su Cloudflare (Worker con file statici).
+// Cloudflare esegue "npx wrangler deploy" a ogni commit su main e pubblica la cartella public/.
+{
+  "name": "sfida-padel",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./public"
+  },
+  // Indirizzo pubblico https://sfida-padel.<sottodominio>.workers.dev
+  "workers_dev": true,
+  "preview_urls": false
+}

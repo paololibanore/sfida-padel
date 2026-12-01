@@ -292,6 +292,8 @@ const ACCESSO = "";
 /* Permessi chiesti a GitHub: "repo" funziona con repository pubblici e privati. */
 const PERMESSI = "repo";
 const FILE_PARTITE = "data/partite.json", FILE_SQUADRE = "data/squadre.json";
+/* Nel repository il sito sta nella cartella public/: i percorsi per GitHub la includono. */
+const CARTELLA_REPO = "public/";
 const SCHEDE = ["classifica", "partite", "gestisci"];
 const $ = (id) => document.getElementById(id);
 const locale = ["localhost", "127.0.0.1", "[::1]", ""].includes(location.hostname);
@@ -442,14 +444,14 @@ function daBase64(b) { const bin = atob(b.replace(/\s/g, "")); return new TextDe
 function aBase64(s) { let bin = ""; for (const b of new TextEncoder().encode(s)) bin += String.fromCharCode(b); return btoa(bin); }
 
 async function leggiFile(percorso) {
-  const f = await gh("/repos/" + REPO + "/contents/" + percorso + "?ref=" + RAMO);
+  const f = await gh("/repos/" + REPO + "/contents/" + CARTELLA_REPO + percorso + "?ref=" + RAMO);
   sha[percorso] = f.sha;
   return JSON.parse(daBase64(f.content));
 }
 async function scriviFile(percorso, dati, messaggio) {
   if (modoProva) return;
   const testo = JSON.stringify(dati, null, 2) + "\n";
-  const r = await gh("/repos/" + REPO + "/contents/" + percorso, {
+  const r = await gh("/repos/" + REPO + "/contents/" + CARTELLA_REPO + percorso, {
     method: "PUT",
     body: JSON.stringify({ message: messaggio, content: aBase64(testo), sha: sha[percorso], branch: RAMO }),
   });

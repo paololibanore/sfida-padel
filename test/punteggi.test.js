@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { esito, leggiPartita, classifica } = require("../punteggi.js");
+const { esito, leggiPartita, classifica } = require("../public/punteggi.js");
 
 const v = (s1, s2) => esito(s1, s2 || null).vincitore;
 

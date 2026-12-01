@@ -3,7 +3,7 @@
   "private": true,
   "description": "Cucciolones Cup: partite settimanali e classifica di padel",
   "scripts": {
-    "dev": "python3 -m http.server 4322",
+    "dev": "python3 -m http.server 4322 --directory public",
     "test": "node --test"
   }
 }

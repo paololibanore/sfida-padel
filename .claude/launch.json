@@ -1,6 +1,6 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "sfida-padel", "runtimeExecutable": "python3", "runtimeArgs": ["-m", "http.server", "4322"], "port": 4322 }
+    { "name": "sfida-padel", "runtimeExecutable": "python3", "runtimeArgs": ["-m", "http.server", "4322", "--directory", "public"], "port": 4322 }
   ]
 }
