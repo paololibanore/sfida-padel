@@ -286,6 +286,11 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 <script src="punteggi.js"></script>
 <script>
 const REPO = "paololibanore/sfida-padel", RAMO = "main";
+/* Indirizzo del Worker Cloudflare che gestisce l'accesso con GitHub (sveltia-cms-auth),
+   senza barra finale, es. "https://sveltia-cms-auth.nome.workers.dev". Vuoto = accesso non ancora configurato. */
+const ACCESSO = "";
+/* Permessi chiesti a GitHub: "repo" funziona con repository pubblici e privati. */
+const PERMESSI = "repo";
 const FILE_PARTITE = "data/partite.json", FILE_SQUADRE = "data/squadre.json";
 const SCHEDE = ["classifica", "partite", "gestisci"];
 const $ = (id) => document.getElementById(id);
@@ -459,11 +464,13 @@ async function leggiRemoto() {
 }
 
 function accedi() {
-  const url = "https://api.netlify.com/auth?provider=github&site_id=" + encodeURIComponent(location.hostname) + "&scope=repo";
+  if (!ACCESSO) { stato("L'accesso con GitHub non è ancora configurato.", "err"); return; }
+  const origineAccesso = new URL(ACCESSO).origin;
+  const url = ACCESSO + "/auth?provider=github&site_id=" + encodeURIComponent(location.hostname) + "&scope=" + encodeURIComponent(PERMESSI);
   const w = window.open(url, "accesso-github", "width=960,height=720");
   if (!w) { stato("Il browser ha bloccato la finestra di accesso: consenti i popup per questo sito e riprova.", "err"); return; }
   const ascolta = async (e) => {
-    if (e.origin !== "https://api.netlify.com" || typeof e.data !== "string") return;
+    if (e.origin !== origineAccesso || typeof e.data !== "string") return;
     if (e.data === "authorizing:github") { w.postMessage(e.data, e.origin); return; }
     const m = e.data.match(/^authorization:github:(success|error):([\s\S]*)$/);
     if (!m) return;
@@ -501,8 +508,9 @@ function renderGestione() {
   $("g-accesso").hidden = dentro;
   $("g-area").hidden = !dentro;
   $("g-prova").hidden = !locale;
-  $("g-accedi").hidden = locale;
-  if (locale && !dentro) $("g-accesso-testo").textContent = "Sul computer l'accesso con GitHub non funziona: usa la prova, che non salva nulla. Sul sito online questa scheda salva davvero.";
+  $("g-accedi").hidden = !ACCESSO;
+  if (!ACCESSO && !dentro) $("g-accesso-testo").textContent = "L'accesso con GitHub non è ancora configurato." + (locale ? " Intanto puoi usare la prova, che non salva nulla." : "");
+  else if (locale && !dentro) $("g-accesso-testo").textContent = "Accedendo con GitHub le modifiche vengono salvate davvero, anche dal computer. La prova invece non salva nulla.";
   $("h-a").textContent = nomeDi("a");
   $("h-b").textContent = nomeDi("b");
   for (const [id, set, k] of [["s1a", "Primo", "a"], ["s1b", "Primo", "b"], ["s2a", "Secondo", "a"], ["s2b", "Secondo", "b"]])
@@ -658,7 +666,7 @@ $("data").value = oggi();
 renderTutto();
 caricaPubblico().then(() => {
   const salvato = memo("padel-token");
-  if (salvato && !locale) { token = salvato; avviaGestione(); }
+  if (salvato) { token = salvato; avviaGestione(); }
 });
 </script>
 </body>

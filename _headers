@@ -1,0 +1,8 @@
+# Intestazioni per Cloudflare Pages.
+# I dati cambiano a ogni partita: il browser deve sempre ricontrollarli.
+/data/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+# Sito escluso dai motori di ricerca.
+/*
+  X-Robots-Tag: noindex
