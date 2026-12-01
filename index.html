@@ -11,34 +11,40 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
 <style>
-/* Segnapunti a tutta larghezza (le due squadre come le due metà del campo), poi classifica, storico e regole in una colonna */
+/* Tre schede (Classifica, Partite, Gestisci) con barra di navigazione fissa in basso.
+   Segnapunti a tutta larghezza: le due squadre come le due metà del campo. */
 :root{
   --bg:#EEF2F5; --surface:#FFFFFF; --ink:#0E1B2A; --muted:#5A6B7D; --line:#D5DDE5;
-  --court:#1D4F91; --court-deep:#173F75; --court-ink:#FFFFFF; --ball:#D4E84A;
-  --win:#1F7A4D; --win-bg:#E3F3EA; --draw:#7E6418; --draw-bg:#F5EDD6; --loss:#A23B3B;
+  --court:#1D4F91; --court-deep:#173F75; --court-ink:#FFFFFF; --ball:#D4E84A; --accent:#1D4F91;
+  --win:#1F7A4D; --win-bg:#E3F3EA; --draw:#7E6418; --draw-bg:#F5EDD6; --loss:#A23B3B; --loss-bg:#F6E3E3;
   --focus:#1D4F91;
   --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
   --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
 }
 @media (prefers-color-scheme: dark){:root{
   --bg:#0B1420; --surface:#132132; --ink:#E7EEF5; --muted:#93A4B6; --line:#24364B;
-  --court:#24589E; --court-deep:#1B4680;
-  --win:#6FD39C; --win-bg:#16322A; --draw:#E2C26A; --draw-bg:#33291A; --loss:#F08A8A;
+  --court:#24589E; --court-deep:#1B4680; --accent:#8FB8F0;
+  --win:#6FD39C; --win-bg:#16322A; --draw:#E2C26A; --draw-bg:#33291A; --loss:#F08A8A; --loss-bg:#3A1F24;
   --focus:#8FB8F0; color-scheme:dark;
 }}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
-.wrap{max-width:880px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:max(20px,env(safe-area-inset-top,0px)) 48px;display:grid;gap:28px}
+.wrap{max-width:880px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-top:max(20px,env(safe-area-inset-top,0px));padding-bottom:calc(96px + env(safe-area-inset-bottom,0px));display:grid;gap:24px}
 h1,h2{font-family:var(--display);font-weight:700;letter-spacing:.01em;text-wrap:balance;margin:0;line-height:1.1;text-transform:uppercase}
 h1{font-size:2rem}
 h2{font-size:1.45rem}
+[hidden]{display:none!important}
 .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
 .sub{color:var(--muted);font-size:.9rem}
 .stato{font-size:.85rem;color:var(--muted)}
 .stato.err{color:var(--loss)}
-.sezione{display:grid;gap:12px}
+.stato.ok{color:var(--win)}
+.sezione{display:grid;gap:14px}
+.num{font-variant-numeric:tabular-nums}
+.nota{font-size:.82rem;color:var(--muted)}
 
+/* Segnapunti */
 .campo{background:var(--court);color:var(--court-ink);border-radius:14px;overflow:hidden}
 .campo-griglia{display:grid;grid-template-columns:1fr 1fr;position:relative}
 .campo-griglia::before{content:"";position:absolute;top:14px;bottom:14px;left:50%;border-left:2px solid rgba(255,255,255,.55)}
@@ -61,6 +67,7 @@ h2{font-size:1.45rem}
 .testa.nascosta{visibility:hidden}
 .campo-piede{background:var(--court-deep);padding:10px 18px;font-size:.85rem;text-align:center}
 
+/* Tabella */
 .tab-box{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.9rem}
 th,td{padding:10px 12px;text-align:right;white-space:nowrap}
@@ -69,30 +76,78 @@ thead th{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:va
 tbody tr+tr td{border-top:1px solid var(--line)}
 td.pt{font-weight:700}
 
-.lista{display:grid;gap:8px}
-.partita{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 14px;align-items:center}
-.data{font-family:var(--display);font-weight:600;font-size:1.05rem;line-height:1.1;text-align:center;min-width:44px}
-.data span{display:block;font-size:.72rem;color:var(--muted);font-family:var(--body);font-weight:500;text-transform:uppercase;letter-spacing:.05em}
-.dettaglio{min-width:0;display:grid;gap:2px}
-.set{font-family:var(--display);font-size:1.2rem;font-weight:600;font-variant-numeric:tabular-nums}
-.set .inc{color:var(--muted);font-weight:500}
-.motivo{font-size:.8rem;color:var(--muted)}
-.chip{font-size:.78rem;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap;justify-self:end}
-.chip.v{background:var(--win-bg);color:var(--win)} .chip.n{background:var(--draw-bg);color:var(--draw)}
-.vuoto{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:10px}
+/* Giocate / Regole */
+.segmenti{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px;justify-self:start}
+.segmenti button{border:0;background:transparent;font:inherit;font-weight:600;font-size:.9rem;color:var(--muted);padding:7px 16px;border-radius:8px;cursor:pointer}
+.segmenti button[aria-selected="true"]{background:var(--court);color:var(--court-ink)}
 
-.regole{margin:0;padding-left:1.1em;display:grid;gap:4px;font-size:.9rem;max-width:65ch}
-footer{font-size:.8rem;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-footer a{color:var(--muted)}
-a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+/* Partite giocate */
+.lista{display:grid;gap:8px}
+.match{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center}
+.mdata{grid-row:span 2;align-self:stretch;display:grid;align-content:center;text-align:center;min-width:46px;padding-right:12px;border-right:1px solid var(--line);font-family:var(--display);font-weight:600;font-size:1.05rem;line-height:1.1}
+.mdata small{display:block;font-family:var(--body);font-size:.7rem;color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:.05em}
+.righe{display:grid;gap:2px;min-width:0}
+.riga{display:grid;grid-template-columns:minmax(0,1fr) 1.7em 1.7em 2.2em;align-items:center;gap:4px}
+.riga .sq{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.riga .g{text-align:center;font-family:var(--display);font-size:1.15rem;font-weight:600;font-variant-numeric:tabular-nums}
+.riga .g sup{font-size:.6em;color:var(--muted);font-weight:500}
+.riga .tot{text-align:center;font-family:var(--display);font-size:1.15rem;font-weight:700;border-left:1px solid var(--line);font-variant-numeric:tabular-nums}
+.riga.vince .sq{font-weight:600}
+.esito{grid-column:2;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px}
+.motivo{font-size:.8rem;color:var(--muted)}
+.chip{font-size:.78rem;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.chip.v{background:var(--win-bg);color:var(--win)} .chip.n{background:var(--draw-bg);color:var(--draw)} .chip.e{background:var(--loss-bg);color:var(--loss)}
+.vuoto{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:10px}
+.regole{margin:0;padding-left:1.1em;display:grid;gap:6px;font-size:.92rem;max-width:65ch}
+
+/* Gestisci */
+.pannello{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:16px}
+label,.etichetta{font-size:.8rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%;min-width:0}
+.campo-data{display:grid;gap:6px;max-width:220px}
+.punteggi{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr));gap:8px 10px;align-items:center}
+.punteggi .h{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;overflow-wrap:anywhere;text-align:center}
+.punteggi .setnome{font-family:var(--display);font-weight:600;font-size:1.1rem}
+.punteggi .setnome span{display:block;font-family:var(--body);font-size:.75rem;color:var(--muted);font-weight:400}
+.punteggi input{text-align:center;font-family:var(--display);font-size:1.5rem;font-weight:600;padding:4px;font-variant-numeric:tabular-nums}
+.anteprima{border-radius:8px;padding:10px 12px;font-size:.9rem;background:var(--bg)}
+.anteprima b{font-weight:600}
+.anteprima.v{background:var(--win-bg)} .anteprima.n{background:var(--draw-bg)} .anteprima.e{background:var(--loss-bg);color:var(--loss)}
+.azioni{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{font:inherit;font-weight:600;border-radius:8px;padding:9px 16px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}
+.btn.primario{background:var(--court);border-color:var(--court);color:var(--court-ink)}
+.btn.pericolo{color:var(--loss);border-color:var(--loss)}
+.btn.piccolo{padding:5px 10px;font-size:.8rem}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.gest-riga{background:var(--bg);border-radius:8px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.gest-riga.attiva{outline:2px solid var(--accent)}
+.gest-riga .t{font-weight:600;font-variant-numeric:tabular-nums}
+.gest-riga .s{font-size:.82rem;color:var(--muted)}
+.gest-riga .azioni{gap:6px;justify-content:flex-end}
+.squadre-form{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.squadre-form fieldset{border:0;padding:0;margin:0;display:grid;gap:8px;min-width:0}
+.squadre-form legend{font-family:var(--display);font-weight:700;font-size:1.1rem;text-transform:uppercase;margin-bottom:4px}
+.accesso p{margin:0;max-width:60ch}
+.piede-gestione{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+/* Barra in basso */
+.barra{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.barra-int{max-width:880px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
+.barra a{position:relative;display:grid;justify-items:center;gap:2px;padding:10px 4px 9px;color:var(--muted);text-decoration:none;font-weight:600;font-size:.78rem;letter-spacing:.02em}
+.barra a svg{width:24px;height:24px}
+.barra a[aria-current="page"]{color:var(--accent)}
+.barra a[aria-current="page"]::before{content:"";position:absolute;top:0;left:28%;right:28%;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
 
 @media (max-width:560px){
   .punti{font-size:3.2rem}
   .nome{font-size:1.2rem}
   .meta{padding:16px 12px}
-  .partita{grid-template-columns:auto minmax(0,1fr)}
-  .chip{grid-column:2;justify-self:start}
+  .squadre-form{grid-template-columns:1fr}
+  th,td{padding:9px 8px}
 }
+@media (prefers-reduced-motion:no-preference){.btn,.barra a,.segmenti button{transition:background-color .15s,color .15s}}
 </style>
 </head>
 <body>
@@ -105,7 +160,9 @@ a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     <div class="stato" id="stato" role="status">Caricamento…</div>
   </header>
 
-  <section class="sezione" aria-label="Classifica">
+  <!-- CLASSIFICA -->
+  <section id="classifica" data-scheda class="sezione" aria-labelledby="t-classifica">
+    <h2 id="t-classifica">Classifica</h2>
     <div class="campo" id="campo"></div>
     <div class="tab-box">
       <table>
@@ -115,38 +172,136 @@ a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     </div>
   </section>
 
-  <section class="sezione" aria-labelledby="t-storico">
-    <h2 id="t-storico">Partite giocate</h2>
-    <div class="lista" id="lista"><div class="vuoto">Caricamento delle partite…</div></div>
+  <!-- PARTITE -->
+  <section id="partite" data-scheda class="sezione" aria-labelledby="t-partite" hidden>
+    <h2 id="t-partite">Partite</h2>
+    <div class="segmenti" role="tablist" aria-label="Vista">
+      <button type="button" role="tab" id="seg-giocate" aria-selected="true" aria-controls="vista-giocate">Giocate</button>
+      <button type="button" role="tab" id="seg-regole" aria-selected="false" aria-controls="vista-regole">Regole</button>
+    </div>
+    <div id="vista-giocate" role="tabpanel" aria-labelledby="seg-giocate">
+      <div class="lista" id="lista"><div class="vuoto">Caricamento delle partite…</div></div>
+    </div>
+    <div id="vista-regole" role="tabpanel" aria-labelledby="seg-regole" class="sezione" hidden>
+      <ul class="regole">
+        <li>Vittoria 10 punti, pareggio 5 punti a testa, sconfitta 0.</li>
+        <li>Un set è finito a 6 con almeno due giochi di vantaggio (6-4, 6-0…) oppure 7-5 o 7-6.</li>
+        <li>Due set vinti dalla stessa squadra: vince quella squadra.</li>
+        <li>Un set per parte: pareggio.</li>
+        <li>Primo set finito e secondo non finito (6-4, 4-3): vale il primo set.</li>
+        <li>Primo set non finito (4-3): vince chi ha più giochi; a giochi pari è pareggio.</li>
+      </ul>
+      <div class="nota">Nell'elenco delle partite l'asterisco (*) indica un set non finito.</div>
+    </div>
   </section>
 
-  <section class="sezione" aria-labelledby="t-regole">
-    <h2 id="t-regole">Regole</h2>
-    <ul class="regole">
-      <li>Vittoria 10 punti, pareggio 5 punti a testa, sconfitta 0.</li>
-      <li>Un set è finito a 6 con almeno due giochi di vantaggio (6-4, 6-0…) oppure 7-5 o 7-6.</li>
-      <li>Due set vinti dalla stessa squadra: vince quella squadra.</li>
-      <li>Un set per parte: pareggio.</li>
-      <li>Primo set finito e secondo non finito (6-4, 4-3): vale il primo set.</li>
-      <li>Primo set non finito (4-3): vince chi ha più giochi; a giochi pari è pareggio.</li>
-    </ul>
-  </section>
+  <!-- GESTISCI -->
+  <section id="gestisci" data-scheda class="sezione" aria-labelledby="t-gestisci" hidden>
+    <h2 id="t-gestisci">Gestisci</h2>
 
-  <footer>
-    <span>Il segno * indica un set non finito.</span>
-    <a href="/admin/">Aggiorna</a>
-  </footer>
+    <div class="pannello accesso" id="g-accesso">
+      <p id="g-accesso-testo">Qui si inseriscono e si correggono le partite. Serve l'account GitHub che gestisce il sito.</p>
+      <div class="azioni">
+        <button type="button" class="btn primario" id="g-accedi">Accedi con GitHub</button>
+        <button type="button" class="btn" id="g-prova" hidden>Prova senza salvare</button>
+      </div>
+    </div>
+
+    <div id="g-area" class="sezione" hidden>
+      <form class="pannello" id="form-partita" novalidate>
+        <h2 id="t-form" style="font-size:1.25rem">Nuova partita</h2>
+        <div class="campo-data">
+          <label for="data">Data</label>
+          <input type="date" id="data" required>
+        </div>
+        <div class="punteggi">
+          <div></div>
+          <div class="h" id="h-a">Squadra A</div>
+          <div class="h" id="h-b">Squadra B</div>
+          <div class="setnome">1° set</div>
+          <input id="s1a" type="number" inputmode="numeric" min="0" max="7">
+          <input id="s1b" type="number" inputmode="numeric" min="0" max="7">
+          <div class="setnome">2° set<span>vuoto se non giocato</span></div>
+          <input id="s2a" type="number" inputmode="numeric" min="0" max="7">
+          <input id="s2b" type="number" inputmode="numeric" min="0" max="7">
+        </div>
+        <div class="anteprima" id="anteprima" aria-live="polite">Inserisci i giochi del primo set.</div>
+        <div class="azioni">
+          <button type="submit" class="btn primario" id="salva">Registra partita</button>
+          <button type="button" class="btn" id="annulla" hidden>Annulla modifica</button>
+        </div>
+      </form>
+
+      <div class="pannello">
+        <h2 style="font-size:1.25rem">Partite registrate</h2>
+        <div class="lista" id="g-lista"></div>
+      </div>
+
+      <form class="pannello" id="form-squadre" novalidate>
+        <h2 style="font-size:1.25rem">Squadre e giocatori</h2>
+        <div class="squadre-form">
+          <fieldset>
+            <legend>Squadra a sinistra</legend>
+            <label for="na">Nome squadra</label><input id="na" maxlength="40">
+            <label for="pa1">Giocatore 1</label><input id="pa1" maxlength="40">
+            <label for="pa2">Giocatore 2</label><input id="pa2" maxlength="40">
+          </fieldset>
+          <fieldset>
+            <legend>Squadra a destra</legend>
+            <label for="nb">Nome squadra</label><input id="nb" maxlength="40">
+            <label for="pb1">Giocatore 1</label><input id="pb1" maxlength="40">
+            <label for="pb2">Giocatore 2</label><input id="pb2" maxlength="40">
+          </fieldset>
+        </div>
+        <div class="azioni"><button type="submit" class="btn primario" id="salva-squadre">Salva squadre</button></div>
+      </form>
+
+      <div class="piede-gestione">
+        <span class="nota" id="g-utente"></span>
+        <button type="button" class="btn piccolo" id="g-esci">Esci</button>
+      </div>
+    </div>
+  </section>
 </div>
+
+<nav class="barra" aria-label="Sezioni">
+  <div class="barra-int">
+    <a href="#classifica" data-link="classifica">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="5" height="10" rx="1"/><rect x="9.5" y="4" width="5" height="17" rx="1"/><rect x="16" y="8" width="5" height="13" rx="1"/></svg>
+      Classifica
+    </a>
+    <a href="#partite" data-link="partite">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.8 5.8c3.8 2.8 3.8 9.6 0 12.4M18.2 5.8c-3.8 2.8-3.8 9.6 0 12.4"/></svg>
+      Partite
+    </a>
+    <a href="#gestisci" data-link="gestisci">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.5L15.5 5l3.5 3.5L8.5 19 4 20z"/><path d="M13 7.5l3.5 3.5"/></svg>
+      Gestisci
+    </a>
+  </div>
+</nav>
 
 <script src="punteggi.js"></script>
 <script>
+const REPO = "paololibanore/sfida-padel", RAMO = "main";
+const FILE_PARTITE = "data/partite.json", FILE_SQUADRE = "data/squadre.json";
+const SCHEDE = ["classifica", "partite", "gestisci"];
 const $ = (id) => document.getElementById(id);
-let squadre = { a: { nome: "Squadra A", giocatori: [] }, b: { nome: "Squadra B", giocatori: [] } };
+const locale = ["localhost", "127.0.0.1", "[::1]", ""].includes(location.hostname);
 
+let squadre = { a: { nome: "Squadra A", giocatori: [] }, b: { nome: "Squadra B", giocatori: [] } };
+let righe = [];            // righe di data/partite.json così come sono nel file
+let token = null, modoProva = false;
+const sha = {};            // versione dei file su GitHub, per evitare di sovrascrivere modifiche altrui
+let inModifica = null, daEliminare = null, salvando = false;
+
+/* ---------- Utilità ---------- */
 function el(tag, attrs, ...figli) {
   const n = document.createElement(tag);
   if (attrs) for (const [k, v] of Object.entries(attrs)) {
-    if (k === "class") n.className = v; else if (v != null) n.setAttribute(k, v);
+    if (k === "class") n.className = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else if (v != null && v !== false) n.setAttribute(k, v === true ? "" : v);
   }
   for (const f of figli.flat()) if (f != null && f !== false) n.append(f instanceof Node ? f : String(f));
   return n;
@@ -158,16 +313,45 @@ const giocatoriDi = (k) => {
   return g.every((p) => nome.includes(p.toLowerCase())) ? "" : g.join(" · ");
 };
 const GIORNI = ["dom", "lun", "mar", "mer", "gio", "ven", "sab"];
-const MESI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
-function parteData(iso) {
+function dataBreve(iso) {
   const [y, m, d] = String(iso).split("-").map(Number);
   const dt = new Date(y, (m || 1) - 1, d || 1);
-  if (!y || isNaN(dt)) return { giorno: "?", resto: String(iso) };
-  return { giorno: String(d), resto: GIORNI[dt.getDay()] + " " + MESI[dt.getMonth()] + (y !== new Date().getFullYear() ? " " + String(y).slice(2) : "") };
+  if (!y || isNaN(dt)) return { dm: String(iso), g: "" };
+  return { dm: d + "/" + String(m).padStart(2, "0") + (y !== new Date().getFullYear() ? "/" + String(y).slice(2) : ""), g: GIORNI[dt.getDay()] };
+}
+function oggi() {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function stato(msg, tipo) { const s = $("stato"); s.textContent = msg; s.className = "stato" + (tipo ? " " + tipo : ""); }
+const partite = () => righe.map(leggiPartita).filter((m) => m.data);
+function memo(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (_) { return null; } }
+function normalizzaSquadre(s) {
+  for (const k of ["a", "b"]) if (s && s[k]) squadre[k] = {
+    nome: String(s[k].nome || squadre[k].nome),
+    giocatori: Array.isArray(s[k].giocatori) ? s[k].giocatori.map(String) : [],
+  };
 }
 
-function render(partite) {
-  const t = classifica(partite);
+/* ---------- Schede ---------- */
+function mostraScheda() {
+  const nome = SCHEDE.includes(location.hash.slice(1)) ? location.hash.slice(1) : "classifica";
+  document.querySelectorAll("[data-scheda]").forEach((s) => { s.hidden = s.id !== nome; });
+  document.querySelectorAll("[data-link]").forEach((a) => {
+    if (a.dataset.link === nome) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
+  document.title = (nome === "classifica" ? "Classifica" : nome === "partite" ? "Partite" : "Gestisci") + " · Sfida del Padel";
+}
+window.addEventListener("hashchange", () => { mostraScheda(); window.scrollTo(0, 0); });
+const SEGMENTI = [["seg-giocate", "vista-giocate"], ["seg-regole", "vista-regole"]];
+for (const [id, vista] of SEGMENTI) $(id).addEventListener("click", () => {
+  for (const [id2, vista2] of SEGMENTI) { $(id2).setAttribute("aria-selected", String(id2 === id)); $(vista2).hidden = vista2 !== vista; }
+});
+
+/* ---------- Classifica e partite ---------- */
+function renderPubblico() {
+  const lista = partite();
+  const t = classifica(lista);
   const capo = t.a.pt === t.b.pt ? null : (t.a.pt > t.b.pt ? "a" : "b");
   const metà = (k) => el("div", { class: "meta" },
     el("span", { class: capo === k ? "testa" : "testa nascosta", "aria-hidden": capo === k ? null : "true" }, "In testa"),
@@ -177,10 +361,8 @@ function render(partite) {
     el("div", { class: "vnp" }, t[k].v + " V · " + t[k].n + " N · " + t[k].p + " P"),
     el("div", { class: "forma", "aria-label": "Ultime partite" },
       t[k].forma.slice(-6).map((f) => el("span", { class: "f " + f, title: { v: "Vittoria", n: "Pareggio", p: "Sconfitta" }[f] }, f.toUpperCase()))));
-  const g = t.a.g;
-  const partiteTxt = g + (g === 1 ? " partita" : " partite");
-  const piede = !g ? "Nessuna partita registrata" : !capo ? "Parità dopo " + partiteTxt
-    : nomeDi(capo) + " avanti di " + Math.abs(t.a.pt - t.b.pt) + " punti dopo " + partiteTxt;
+  const g = t.a.g, txt = g + (g === 1 ? " partita" : " partite");
+  const piede = !g ? "Nessuna partita registrata" : !capo ? "Parità dopo " + txt : nomeDi(capo) + " avanti di " + Math.abs(t.a.pt - t.b.pt) + " punti dopo " + txt;
   $("campo").replaceChildren(el("div", { class: "campo-griglia" }, metà("a"), metà("b")), el("div", { class: "campo-piede" }, piede));
 
   const ordine = capo === "b" ? ["b", "a"] : ["a", "b"];
@@ -191,48 +373,291 @@ function render(partite) {
       el("td", null, r.gv + "-" + r.gp + " (" + (dg > 0 ? "+" : "") + dg + ")"));
   }));
 
-  if (!partite.length) { $("lista").replaceChildren(el("div", { class: "vuoto" }, "Ancora nessuna partita registrata.")); return; }
-  const testoSet = (s) => {
-    const span = el("span", null, s[0] + "-" + s[1]);
-    if (!setCompleto(s[0], s[1])) span.append(el("span", { class: "inc", title: "Set non finito" }, "*"));
-    return span;
-  };
-  $("lista").replaceChildren(...[...partite].sort(confrontaPartite).map((m) => {
-    const e = esito(m.set1, m.set2);
-    const d = parteData(m.data);
-    const sets = [testoSet(m.set1)];
-    if (m.set2) sets.push(" · ", testoSet(m.set2));
-    const chip = e.errore ? el("span", { class: "chip n" }, "Da correggere")
-      : e.vincitore === "x" ? el("span", { class: "chip n" }, "Pareggio · 5 pt")
-      : el("span", { class: "chip v" }, "Vince " + nomeDi(e.vincitore) + " · 10 pt");
-    return el("article", { class: "partita" },
-      el("div", { class: "data" }, d.giorno, el("span", null, d.resto)),
-      el("div", { class: "dettaglio" }, el("div", { class: "set" }, sets), el("div", { class: "motivo" }, e.errore || e.motivo)),
-      chip);
-  }));
+  if (!lista.length) { $("lista").replaceChildren(el("div", { class: "vuoto" }, "Ancora nessuna partita registrata.")); return; }
+  $("lista").replaceChildren(...[...lista].sort(confrontaPartite).map(cardPartita));
 }
 
-async function carica() {
+function cardPartita(m) {
+  const e = esito(m.set1, m.set2);
+  const d = dataBreve(m.data);
+  const cella = (s, i) => {
+    if (!s) return el("span", { class: "g" });
+    const c = el("span", { class: "g" }, String(s[i]));
+    if (!setCompleto(s[0], s[1])) c.append(el("sup", { title: "Set non finito" }, "*"));
+    return c;
+  };
+  const riga = (k, i) => el("div", { class: "riga" + (!e.errore && e.vincitore === k ? " vince" : "") },
+    el("span", { class: "sq" }, nomeDi(k)), cella(m.set1, i), cella(m.set2, i),
+    el("span", { class: "tot", title: "Set vinti" }, e.errore ? "–" : String(k === "a" ? e.setA : e.setB)));
+  const chip = e.errore ? el("span", { class: "chip e" }, "Da correggere")
+    : e.vincitore === "x" ? el("span", { class: "chip n" }, "Pareggio · 5 pt")
+    : el("span", { class: "chip v" }, "Vince " + nomeDi(e.vincitore) + " · 10 pt");
+  return el("article", { class: "match" },
+    el("div", { class: "mdata" }, d.dm, el("small", null, d.g)),
+    el("div", { class: "righe" }, riga("a", 0), riga("b", 1)),
+    el("div", { class: "esito" }, el("span", { class: "motivo" }, e.errore || e.motivo), chip));
+}
+
+async function caricaPubblico() {
   try {
     const [rs, rp] = await Promise.all([
-      fetch("data/squadre.json", { cache: "no-cache" }),
-      fetch("data/partite.json", { cache: "no-cache" }),
+      fetch(FILE_SQUADRE, { cache: "no-cache" }),
+      fetch(FILE_PARTITE, { cache: "no-cache" }),
     ]);
     if (!rs.ok || !rp.ok) throw new Error("HTTP " + rs.status + "/" + rp.status);
     const s = await rs.json(), p = await rp.json();
-    for (const k of ["a", "b"]) if (s && s[k]) squadre[k] = { nome: String(s[k].nome || squadre[k].nome), giocatori: Array.isArray(s[k].giocatori) ? s[k].giocatori.map(String) : [] };
-    const partite = (Array.isArray(p && p.partite) ? p.partite : []).map(leggiPartita).filter((m) => m.data);
-    render(partite);
-    const ultima = partite.map((m) => m.data).sort().pop();
-    const d = ultima && parteData(ultima);
-    $("stato").textContent = d ? "Ultima partita: " + d.resto.split(" ")[0] + " " + d.giorno + " " + d.resto.split(" ").slice(1).join(" ") : "";
+    if (!token) { normalizzaSquadre(s); righe = Array.isArray(p && p.partite) ? p.partite : []; }
+    aggiornaStatoUltima();
   } catch (e) {
-    $("stato").textContent = "Non riesco a caricare le partite. Ricarica la pagina tra poco.";
-    $("stato").classList.add("err");
-    render([]);
+    stato("Non riesco a caricare le partite. Ricarica la pagina tra poco.", "err");
+  }
+  riempiSquadre();
+  renderTutto();
+}
+function aggiornaStatoUltima() {
+  const ultima = partite().map((m) => m.data).sort().pop();
+  if (!ultima) { stato(""); return; }
+  const d = dataBreve(ultima);
+  stato("Ultima partita: " + d.g + " " + d.dm);
+}
+function renderTutto() { renderPubblico(); renderGestione(); }
+
+/* ---------- GitHub (scheda Gestisci) ---------- */
+async function gh(percorso, opzioni = {}) {
+  const r = await fetch("https://api.github.com" + percorso, {
+    ...opzioni, cache: "no-store",
+    headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json", ...(opzioni.body ? { "Content-Type": "application/json" } : {}) },
+  });
+  if (!r.ok) { const err = new Error("GitHub " + r.status); err.status = r.status; throw err; }
+  return r.json();
+}
+function daBase64(b) { const bin = atob(b.replace(/\s/g, "")); return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))); }
+function aBase64(s) { let bin = ""; for (const b of new TextEncoder().encode(s)) bin += String.fromCharCode(b); return btoa(bin); }
+
+async function leggiFile(percorso) {
+  const f = await gh("/repos/" + REPO + "/contents/" + percorso + "?ref=" + RAMO);
+  sha[percorso] = f.sha;
+  return JSON.parse(daBase64(f.content));
+}
+async function scriviFile(percorso, dati, messaggio) {
+  if (modoProva) return;
+  const testo = JSON.stringify(dati, null, 2) + "\n";
+  const r = await gh("/repos/" + REPO + "/contents/" + percorso, {
+    method: "PUT",
+    body: JSON.stringify({ message: messaggio, content: aBase64(testo), sha: sha[percorso], branch: RAMO }),
+  });
+  sha[percorso] = r.content.sha;
+}
+async function leggiRemoto() {
+  if (modoProva) return;
+  const [p, s] = await Promise.all([leggiFile(FILE_PARTITE), leggiFile(FILE_SQUADRE)]);
+  righe = Array.isArray(p.partite) ? p.partite : [];
+  normalizzaSquadre(s);
+  riempiSquadre();
+}
+
+function accedi() {
+  const url = "https://api.netlify.com/auth?provider=github&site_id=" + encodeURIComponent(location.hostname) + "&scope=repo";
+  const w = window.open(url, "accesso-github", "width=960,height=720");
+  if (!w) { stato("Il browser ha bloccato la finestra di accesso: consenti i popup per questo sito e riprova.", "err"); return; }
+  const ascolta = async (e) => {
+    if (e.origin !== "https://api.netlify.com" || typeof e.data !== "string") return;
+    if (e.data === "authorizing:github") { w.postMessage(e.data, e.origin); return; }
+    const m = e.data.match(/^authorization:github:(success|error):([\s\S]*)$/);
+    if (!m) return;
+    window.removeEventListener("message", ascolta);
+    try { w.close(); } catch (_) {}
+    let dati = {};
+    try { dati = JSON.parse(m[2]); } catch (_) {}
+    if (m[1] !== "success" || !dati.token) { stato("Accesso non riuscito. Riprova.", "err"); return; }
+    token = dati.token;
+    memo("padel-token", token);
+    await avviaGestione();
+  };
+  window.addEventListener("message", ascolta);
+}
+
+async function avviaGestione() {
+  $("g-accesso-testo").textContent = "Verifico l'accesso…";
+  try {
+    const [utente, repo] = await Promise.all([gh("/user"), gh("/repos/" + REPO)]);
+    if (!repo.permissions || !repo.permissions.push) throw Object.assign(new Error("no push"), { status: 403 });
+    $("g-utente").textContent = "Accesso come " + utente.login + ". Le modifiche vanno online in circa un minuto.";
+    await leggiRemoto();
+  } catch (e) {
+    token = null; memo("padel-token", null);
+    if (e.status === 401) $("g-accesso-testo").textContent = "L'accesso è scaduto. Accedi di nuovo.";
+    else if (e.status === 403 || e.status === 404) $("g-accesso-testo").textContent = "Questo account GitHub non può modificare le partite.";
+    else $("g-accesso-testo").textContent = "Non riesco a contattare GitHub. Riprova tra poco.";
+  }
+  renderTutto();
+}
+
+/* ---------- Gestisci: partite ---------- */
+function renderGestione() {
+  const dentro = !!token || modoProva;
+  $("g-accesso").hidden = dentro;
+  $("g-area").hidden = !dentro;
+  $("g-prova").hidden = !locale;
+  $("g-accedi").hidden = locale;
+  if (locale && !dentro) $("g-accesso-testo").textContent = "Sul computer l'accesso con GitHub non funziona: usa la prova, che non salva nulla. Sul sito online questa scheda salva davvero.";
+  $("h-a").textContent = nomeDi("a");
+  $("h-b").textContent = nomeDi("b");
+  for (const [id, set, k] of [["s1a", "Primo", "a"], ["s1b", "Primo", "b"], ["s2a", "Secondo", "a"], ["s2b", "Secondo", "b"]])
+    $(id).setAttribute("aria-label", set + " set, giochi " + nomeDi(k));
+  $("salva-squadre").disabled = salvando;
+  if (!dentro) return;
+
+  const lista = $("g-lista");
+  if (!righe.length) lista.replaceChildren(el("div", { class: "vuoto" }, "Nessuna partita. Registra la prima con il modulo qui sopra."));
+  else lista.replaceChildren(...righe.map((r, i) => {
+    const m = leggiPartita(r), e = esito(m.set1, m.set2), d = dataBreve(m.data);
+    const punteggio = m.set1.join("-") + (m.set2 ? "  " + m.set2.join("-") : "");
+    const risultato = e.errore ? "Da correggere: " + e.errore : e.vincitore === "x" ? "Pareggio" : "Vince " + nomeDi(e.vincitore);
+    const az = el("div", { class: "azioni" });
+    if (daEliminare === i) az.append(
+      el("button", { type: "button", class: "btn piccolo pericolo", disabled: salvando, onclick: () => elimina(i) }, "Elimina"),
+      el("button", { type: "button", class: "btn piccolo", onclick: () => { daEliminare = null; renderGestione(); } }, "Annulla"));
+    else az.append(
+      el("button", { type: "button", class: "btn piccolo", onclick: () => modifica(i) }, "Modifica"),
+      el("button", { type: "button", class: "btn piccolo", onclick: () => { daEliminare = i; renderGestione(); } }, "Elimina"));
+    return el("div", { class: "gest-riga" + (inModifica === i ? " attiva" : "") },
+      el("div", null, el("div", { class: "t" }, d.g + " " + d.dm + " · " + punteggio), el("div", { class: "s" }, daEliminare === i ? "Eliminare questa partita?" : risultato)),
+      az);
+  }));
+  aggiornaAnteprima();
+}
+
+function leggiNumero(id) {
+  const v = $(id).value.trim();
+  if (v === "") return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : NaN;
+}
+function leggiModulo() {
+  const data = $("data").value;
+  const s1 = [leggiNumero("s1a"), leggiNumero("s1b")], s2 = [leggiNumero("s2a"), leggiNumero("s2b")];
+  if (!data) return { errore: "Scegli la data della partita" };
+  if (s1[0] === null && s1[1] === null) return { errore: "Inserisci i giochi del primo set.", vuoto: true };
+  if (s1[0] === null || s1[1] === null) return { errore: "Primo set: inserisci i giochi di entrambe le squadre" };
+  let set2 = null;
+  if (s2[0] !== null || s2[1] !== null) {
+    if (s2[0] === null || s2[1] === null) return { errore: "Secondo set: inserisci i giochi di entrambe le squadre, o lascia vuoti tutti e due" };
+    if (!(s2[0] === 0 && s2[1] === 0)) set2 = s2;
+  }
+  const e = esito(s1, set2);
+  if (e.errore) return { errore: e.errore };
+  return { data, set1: s1, set2, esito: e };
+}
+function aggiornaAnteprima() {
+  const box = $("anteprima"), r = leggiModulo();
+  box.className = "anteprima";
+  if (r.errore) { box.textContent = r.errore; if (!r.vuoto) box.classList.add("e"); $("salva").disabled = true; return; }
+  $("salva").disabled = salvando;
+  box.replaceChildren();
+  if (r.esito.vincitore === "x") { box.classList.add("n"); box.append(el("b", null, "Pareggio"), ": 5 punti a testa (" + r.esito.motivo + ")."); }
+  else { box.classList.add("v"); box.append(el("b", null, "Vince " + nomeDi(r.esito.vincitore)), ": 10 punti (" + r.esito.motivo + ")."); }
+}
+function svuotaModulo() {
+  for (const id of ["s1a", "s1b", "s2a", "s2b"]) $(id).value = "";
+  $("data").value = oggi();
+  inModifica = null;
+  $("t-form").textContent = "Nuova partita";
+  $("salva").textContent = "Registra partita";
+  $("annulla").hidden = true;
+}
+function modifica(i) {
+  const m = leggiPartita(righe[i]);
+  inModifica = i; daEliminare = null;
+  $("data").value = m.data;
+  $("s1a").value = m.set1[0] ?? ""; $("s1b").value = m.set1[1] ?? "";
+  $("s2a").value = m.set2 ? m.set2[0] : ""; $("s2b").value = m.set2 ? m.set2[1] : "";
+  $("t-form").textContent = "Modifica partita";
+  $("salva").textContent = "Salva modifiche";
+  $("annulla").hidden = false;
+  renderGestione();
+  $("form-partita").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+}
+
+/* Esegue un salvataggio su GitHub con messaggi e gestione degli errori comuni. */
+async function salva(operazione, okMsg) {
+  salvando = true; renderGestione();
+  stato("Salvataggio…");
+  try {
+    await operazione();
+    stato(modoProva ? okMsg + " (prova: niente è stato salvato)" : okMsg + " Il sito si aggiorna in circa un minuto.", "ok");
+    return true;
+  } catch (e) {
+    if (e.status === 409 || e.status === 422) {
+      try { await leggiRemoto(); } catch (_) {}
+      stato("I dati erano cambiati nel frattempo: li ho ricaricati, ripeti l'operazione.", "err");
+    } else if (e.status === 401) {
+      token = null; memo("padel-token", null);
+      stato("L'accesso è scaduto: accedi di nuovo.", "err");
+    } else stato("Salvataggio non riuscito. Riprova tra poco.", "err");
+    return false;
+  } finally {
+    salvando = false; renderTutto();
   }
 }
-carica();
+async function salvaPartite(nuove, messaggio, okMsg) {
+  nuove = [...nuove].sort((x, y) => (String(x.data) < String(y.data) ? 1 : String(x.data) > String(y.data) ? -1 : 0));
+  return salva(async () => { await scriviFile(FILE_PARTITE, { partite: nuove }, messaggio); righe = nuove; }, okMsg);
+}
+$("form-partita").addEventListener("input", aggiornaAnteprima);
+$("form-partita").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const r = leggiModulo();
+  if (r.errore || salvando) return;
+  const riga = { data: r.data, set1_a: r.set1[0], set1_b: r.set1[1] };
+  if (r.set2) { riga.set2_a = r.set2[0]; riga.set2_b = r.set2[1]; }
+  const nuove = [...righe];
+  if (inModifica !== null) nuove[inModifica] = riga; else nuove.push(riga);
+  const d = dataBreve(r.data), testo = r.set1.join("-") + (r.set2 ? " " + r.set2.join("-") : "");
+  const ok = await salvaPartite(nuove, (inModifica !== null ? "Partita corretta: " : "Partita: ") + d.dm + " " + testo,
+    inModifica !== null ? "Partita aggiornata." : "Partita registrata.");
+  if (ok) { svuotaModulo(); renderGestione(); }
+});
+$("annulla").addEventListener("click", () => { svuotaModulo(); renderGestione(); });
+async function elimina(i) {
+  const m = leggiPartita(righe[i]);
+  const ok = await salvaPartite(righe.filter((_, j) => j !== i), "Partita eliminata: " + dataBreve(m.data).dm, "Partita eliminata.");
+  if (ok) { daEliminare = null; if (inModifica === i) svuotaModulo(); else if (inModifica !== null && inModifica > i) inModifica--; renderGestione(); }
+}
+
+/* ---------- Gestisci: squadre ---------- */
+function riempiSquadre() {
+  $("na").value = squadre.a.nome; $("pa1").value = squadre.a.giocatori[0] || ""; $("pa2").value = squadre.a.giocatori[1] || "";
+  $("nb").value = squadre.b.nome; $("pb1").value = squadre.b.giocatori[0] || ""; $("pb2").value = squadre.b.giocatori[1] || "";
+}
+$("form-squadre").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  if (salvando) return;
+  const v = (id) => $(id).value.trim();
+  const nuove = {
+    a: { nome: v("na") || [v("pa1"), v("pa2")].filter(Boolean).join(" e ") || "Squadra A", giocatori: [v("pa1"), v("pa2")].filter(Boolean) },
+    b: { nome: v("nb") || [v("pb1"), v("pb2")].filter(Boolean).join(" e ") || "Squadra B", giocatori: [v("pb1"), v("pb2")].filter(Boolean) },
+  };
+  await salva(async () => { await scriviFile(FILE_SQUADRE, nuove, "Squadre: " + nuove.a.nome + " contro " + nuove.b.nome); normalizzaSquadre(nuove); riempiSquadre(); }, "Squadre salvate.");
+});
+
+/* ---------- Accesso ---------- */
+$("g-accedi").addEventListener("click", accedi);
+$("g-prova").addEventListener("click", () => { modoProva = true; $("g-utente").textContent = "Modalità prova: le modifiche non vengono salvate."; renderTutto(); });
+$("g-esci").addEventListener("click", () => {
+  token = null; modoProva = false; memo("padel-token", null);
+  for (const k in sha) delete sha[k];
+  svuotaModulo(); stato("Sei uscito."); caricaPubblico();
+});
+
+/* ---------- Avvio ---------- */
+mostraScheda();
+$("data").value = oggi();
+renderTutto();
+caricaPubblico().then(() => {
+  const salvato = memo("padel-token");
+  if (salvato && !locale) { token = salvato; avviaGestione(); }
+});
 </script>
 </body>
 </html>
