@@ -288,9 +288,10 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 const REPO = "paololibanore/sfida-padel", RAMO = "main";
 /* Indirizzo del Worker Cloudflare che gestisce l'accesso con GitHub (sveltia-cms-auth),
    senza barra finale, es. "https://sveltia-cms-auth.nome.workers.dev". Vuoto = accesso non ancora configurato. */
-const ACCESSO = "";
-/* Permessi chiesti a GitHub: "repo" funziona con repository pubblici e privati. */
-const PERMESSI = "repo";
+const ACCESSO = "https://sfida-padel-sveltia-cms-auth.libax.workers.dev";
+/* Permessi chiesti a GitHub: "public_repo" basta perché il repository è pubblico e non dà accesso ai repository privati di chi entra.
+   Se il repository tornasse privato, va messo "repo". */
+const PERMESSI = "public_repo";
 const FILE_PARTITE = "data/partite.json", FILE_SQUADRE = "data/squadre.json";
 /* Nel repository il sito sta nella cartella public/: i percorsi per GitHub la includono. */
 const CARTELLA_REPO = "public/";

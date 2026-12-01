@@ -76,7 +76,7 @@ Salva e ridistribuisci il Worker.
 
 ### 5. Collegare la pagina al Worker
 
-In `public/index.html` metti l'indirizzo del Worker nella costante `ACCESSO`, senza barra finale, e fai commit su `main`.
+In `public/index.html` metti l'indirizzo del Worker nella costante `ACCESSO`, senza barra finale, e fai commit su `main`. Configurazione attuale: sito `https://sfida-padel.libax.workers.dev`, Worker di login `https://sfida-padel-sveltia-cms-auth.libax.workers.dev`.
 
 ### Note
 
