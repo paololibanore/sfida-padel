@@ -1,4 +1,4 @@
-# Sfida del Padel
+# Cucciolones Cup
 
 Classifica e storico delle partite settimanali tra due squadre fisse. Sito statico senza build: la pagina legge due file JSON e calcola la classifica nel browser.
 
@@ -36,6 +36,6 @@ Se la scheda Gestisci non fosse disponibile, i due file JSON si possono modifica
 
 ## Messa online (una volta sola)
 
-1. Repository privato `paololibanore/sfida-padel` su GitHub, con push di `main`.
+1. Repository **pubblico** `paololibanore/sfida-padel` su GitHub, con push di `main`. Deve restare pubblico: con un repository privato il piano gratuito di Netlify pubblica solo i commit del titolare, e i salvataggi degli altri collaboratori non andrebbero online.
 2. Netlify → Add new site → Import from GitHub → `sfida-padel`. Nessun comando di build, cartella di pubblicazione `.`.
 3. Netlify → Site configuration → Access & security → OAuth → Install provider → GitHub, con Client ID e Secret di una OAuth App GitHub che ha come callback `https://api.netlify.com/auth/done`. Serve all'accesso della scheda Gestisci.

@@ -1,7 +1,7 @@
 {
   "name": "sfida-padel",
   "private": true,
-  "description": "Partite settimanali e classifica della sfida di padel",
+  "description": "Cucciolones Cup: partite settimanali e classifica di padel",
   "scripts": {
     "dev": "python3 -m http.server 4322",
     "test": "node --test"
