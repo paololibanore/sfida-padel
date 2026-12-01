@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Sfida del Padel</title>
+<meta name="description" content="Partite settimanali e classifica della sfida di padel.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23D4E84A'/%3E%3Cpath d='M5 9c6 3 6 11 0 14M27 9c-6 3-6 11 0 14' stroke='%23fff' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Segnapunti a tutta larghezza (le due squadre come le due metà del campo), poi classifica, storico e regole in una colonna */
+:root{
+  --bg:#EEF2F5; --surface:#FFFFFF; --ink:#0E1B2A; --muted:#5A6B7D; --line:#D5DDE5;
+  --court:#1D4F91; --court-deep:#173F75; --court-ink:#FFFFFF; --ball:#D4E84A;
+  --win:#1F7A4D; --win-bg:#E3F3EA; --draw:#7E6418; --draw-bg:#F5EDD6; --loss:#A23B3B;
+  --focus:#1D4F91;
+  --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0B1420; --surface:#132132; --ink:#E7EEF5; --muted:#93A4B6; --line:#24364B;
+  --court:#24589E; --court-deep:#1B4680;
+  --win:#6FD39C; --win-bg:#16322A; --draw:#E2C26A; --draw-bg:#33291A; --loss:#F08A8A;
+  --focus:#8FB8F0; color-scheme:dark;
+}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+.wrap{max-width:880px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:max(20px,env(safe-area-inset-top,0px)) 48px;display:grid;gap:28px}
+h1,h2{font-family:var(--display);font-weight:700;letter-spacing:.01em;text-wrap:balance;margin:0;line-height:1.1;text-transform:uppercase}
+h1{font-size:2rem}
+h2{font-size:1.45rem}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.sub{color:var(--muted);font-size:.9rem}
+.stato{font-size:.85rem;color:var(--muted)}
+.stato.err{color:var(--loss)}
+.sezione{display:grid;gap:12px}
+
+.campo{background:var(--court);color:var(--court-ink);border-radius:14px;overflow:hidden}
+.campo-griglia{display:grid;grid-template-columns:1fr 1fr;position:relative}
+.campo-griglia::before{content:"";position:absolute;top:14px;bottom:14px;left:50%;border-left:2px solid rgba(255,255,255,.55)}
+.meta{padding:20px 18px 18px;display:grid;gap:6px;min-width:0}
+.meta:nth-child(2){text-align:right;justify-items:end}
+.nome{font-family:var(--display);font-size:1.5rem;font-weight:700;text-transform:uppercase;line-height:1.05;overflow-wrap:anywhere}
+.giocatori{font-size:.85rem;opacity:.85;overflow-wrap:anywhere}
+.giocatori:empty{display:none}
+.punti{font-family:var(--display);font-weight:700;font-size:4.2rem;line-height:.95;font-variant-numeric:tabular-nums}
+.punti small{font-size:1rem;font-weight:600;opacity:.8;margin-left:4px;letter-spacing:.04em}
+.vnp{font-size:.85rem;font-variant-numeric:tabular-nums;opacity:.9}
+.forma{display:flex;gap:4px;flex-wrap:wrap;min-height:22px}
+.meta:nth-child(2) .forma{justify-content:flex-end}
+.f{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:.7rem;font-weight:700}
+.f.v{background:var(--ball);color:#1B2A0A}
+.f.n{background:rgba(255,255,255,.38);color:var(--court-deep)}
+.f.p{border:1.5px solid rgba(255,255,255,.5)}
+.testa{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+.testa::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--ball)}
+.testa.nascosta{visibility:hidden}
+.campo-piede{background:var(--court-deep);padding:10px 18px;font-size:.85rem;text-align:center}
+
+.tab-box{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.9rem}
+th,td{padding:10px 12px;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;border-bottom:1px solid var(--line)}
+tbody tr+tr td{border-top:1px solid var(--line)}
+td.pt{font-weight:700}
+
+.lista{display:grid;gap:8px}
+.partita{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 14px;align-items:center}
+.data{font-family:var(--display);font-weight:600;font-size:1.05rem;line-height:1.1;text-align:center;min-width:44px}
+.data span{display:block;font-size:.72rem;color:var(--muted);font-family:var(--body);font-weight:500;text-transform:uppercase;letter-spacing:.05em}
+.dettaglio{min-width:0;display:grid;gap:2px}
+.set{font-family:var(--display);font-size:1.2rem;font-weight:600;font-variant-numeric:tabular-nums}
+.set .inc{color:var(--muted);font-weight:500}
+.motivo{font-size:.8rem;color:var(--muted)}
+.chip{font-size:.78rem;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap;justify-self:end}
+.chip.v{background:var(--win-bg);color:var(--win)} .chip.n{background:var(--draw-bg);color:var(--draw)}
+.vuoto{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:10px}
+
+.regole{margin:0;padding-left:1.1em;display:grid;gap:4px;font-size:.9rem;max-width:65ch}
+footer{font-size:.8rem;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer a{color:var(--muted)}
+a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+@media (max-width:560px){
+  .punti{font-size:3.2rem}
+  .nome{font-size:1.2rem}
+  .meta{padding:16px 12px}
+  .partita{grid-template-columns:auto minmax(0,1fr)}
+  .chip{grid-column:2;justify-self:start}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Sfida del Padel</h1>
+      <div class="sub">Vittoria 10 punti · pareggio 5 punti</div>
+    </div>
+    <div class="stato" id="stato" role="status">Caricamento…</div>
+  </header>
+
+  <section class="sezione" aria-label="Classifica">
+    <div class="campo" id="campo"></div>
+    <div class="tab-box">
+      <table>
+        <thead><tr><th>Squadra</th><th>Pt</th><th>G</th><th>V</th><th>N</th><th>P</th><th>Set</th><th>Giochi</th></tr></thead>
+        <tbody id="tabella"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="sezione" aria-labelledby="t-storico">
+    <h2 id="t-storico">Partite giocate</h2>
+    <div class="lista" id="lista"><div class="vuoto">Caricamento delle partite…</div></div>
+  </section>
+
+  <section class="sezione" aria-labelledby="t-regole">
+    <h2 id="t-regole">Regole</h2>
+    <ul class="regole">
+      <li>Vittoria 10 punti, pareggio 5 punti a testa, sconfitta 0.</li>
+      <li>Un set è finito a 6 con almeno due giochi di vantaggio (6-4, 6-0…) oppure 7-5 o 7-6.</li>
+      <li>Due set vinti dalla stessa squadra: vince quella squadra.</li>
+      <li>Un set per parte: pareggio.</li>
+      <li>Primo set finito e secondo non finito (6-4, 4-3): vale il primo set.</li>
+      <li>Primo set non finito (4-3): vince chi ha più giochi; a giochi pari è pareggio.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <span>Il segno * indica un set non finito.</span>
+    <a href="/admin/">Aggiorna</a>
+  </footer>
+</div>
+
+<script src="punteggi.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+let squadre = { a: { nome: "Squadra A", giocatori: [] }, b: { nome: "Squadra B", giocatori: [] } };
+
+function el(tag, attrs, ...figli) {
+  const n = document.createElement(tag);
+  if (attrs) for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") n.className = v; else if (v != null) n.setAttribute(k, v);
+  }
+  for (const f of figli.flat()) if (f != null && f !== false) n.append(f instanceof Node ? f : String(f));
+  return n;
+}
+const nomeDi = (k) => squadre[k].nome;
+const giocatoriDi = (k) => {
+  const g = (squadre[k].giocatori || []).filter(Boolean);
+  const nome = squadre[k].nome.toLowerCase();
+  return g.every((p) => nome.includes(p.toLowerCase())) ? "" : g.join(" · ");
+};
+const GIORNI = ["dom", "lun", "mar", "mer", "gio", "ven", "sab"];
+const MESI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
+function parteData(iso) {
+  const [y, m, d] = String(iso).split("-").map(Number);
+  const dt = new Date(y, (m || 1) - 1, d || 1);
+  if (!y || isNaN(dt)) return { giorno: "?", resto: String(iso) };
+  return { giorno: String(d), resto: GIORNI[dt.getDay()] + " " + MESI[dt.getMonth()] + (y !== new Date().getFullYear() ? " " + String(y).slice(2) : "") };
+}
+
+function render(partite) {
+  const t = classifica(partite);
+  const capo = t.a.pt === t.b.pt ? null : (t.a.pt > t.b.pt ? "a" : "b");
+  const metà = (k) => el("div", { class: "meta" },
+    el("span", { class: capo === k ? "testa" : "testa nascosta", "aria-hidden": capo === k ? null : "true" }, "In testa"),
+    el("div", { class: "nome" }, nomeDi(k)),
+    el("div", { class: "giocatori" }, giocatoriDi(k)),
+    el("div", { class: "punti" }, String(t[k].pt), el("small", null, "PT")),
+    el("div", { class: "vnp" }, t[k].v + " V · " + t[k].n + " N · " + t[k].p + " P"),
+    el("div", { class: "forma", "aria-label": "Ultime partite" },
+      t[k].forma.slice(-6).map((f) => el("span", { class: "f " + f, title: { v: "Vittoria", n: "Pareggio", p: "Sconfitta" }[f] }, f.toUpperCase()))));
+  const g = t.a.g;
+  const partiteTxt = g + (g === 1 ? " partita" : " partite");
+  const piede = !g ? "Nessuna partita registrata" : !capo ? "Parità dopo " + partiteTxt
+    : nomeDi(capo) + " avanti di " + Math.abs(t.a.pt - t.b.pt) + " punti dopo " + partiteTxt;
+  $("campo").replaceChildren(el("div", { class: "campo-griglia" }, metà("a"), metà("b")), el("div", { class: "campo-piede" }, piede));
+
+  const ordine = capo === "b" ? ["b", "a"] : ["a", "b"];
+  $("tabella").replaceChildren(...ordine.map((k) => {
+    const r = t[k], dg = r.gv - r.gp;
+    return el("tr", null, el("td", null, nomeDi(k)), el("td", { class: "pt" }, r.pt), el("td", null, r.g),
+      el("td", null, r.v), el("td", null, r.n), el("td", null, r.p), el("td", null, r.sv + "-" + r.sp),
+      el("td", null, r.gv + "-" + r.gp + " (" + (dg > 0 ? "+" : "") + dg + ")"));
+  }));
+
+  if (!partite.length) { $("lista").replaceChildren(el("div", { class: "vuoto" }, "Ancora nessuna partita registrata.")); return; }
+  const testoSet = (s) => {
+    const span = el("span", null, s[0] + "-" + s[1]);
+    if (!setCompleto(s[0], s[1])) span.append(el("span", { class: "inc", title: "Set non finito" }, "*"));
+    return span;
+  };
+  $("lista").replaceChildren(...[...partite].sort(confrontaPartite).map((m) => {
+    const e = esito(m.set1, m.set2);
+    const d = parteData(m.data);
+    const sets = [testoSet(m.set1)];
+    if (m.set2) sets.push(" · ", testoSet(m.set2));
+    const chip = e.errore ? el("span", { class: "chip n" }, "Da correggere")
+      : e.vincitore === "x" ? el("span", { class: "chip n" }, "Pareggio · 5 pt")
+      : el("span", { class: "chip v" }, "Vince " + nomeDi(e.vincitore) + " · 10 pt");
+    return el("article", { class: "partita" },
+      el("div", { class: "data" }, d.giorno, el("span", null, d.resto)),
+      el("div", { class: "dettaglio" }, el("div", { class: "set" }, sets), el("div", { class: "motivo" }, e.errore || e.motivo)),
+      chip);
+  }));
+}
+
+async function carica() {
+  try {
+    const [rs, rp] = await Promise.all([
+      fetch("data/squadre.json", { cache: "no-cache" }),
+      fetch("data/partite.json", { cache: "no-cache" }),
+    ]);
+    if (!rs.ok || !rp.ok) throw new Error("HTTP " + rs.status + "/" + rp.status);
+    const s = await rs.json(), p = await rp.json();
+    for (const k of ["a", "b"]) if (s && s[k]) squadre[k] = { nome: String(s[k].nome || squadre[k].nome), giocatori: Array.isArray(s[k].giocatori) ? s[k].giocatori.map(String) : [] };
+    const partite = (Array.isArray(p && p.partite) ? p.partite : []).map(leggiPartita).filter((m) => m.data);
+    render(partite);
+    const ultima = partite.map((m) => m.data).sort().pop();
+    const d = ultima && parteData(ultima);
+    $("stato").textContent = d ? "Ultima partita: " + d.resto.split(" ")[0] + " " + d.giorno + " " + d.resto.split(" ").slice(1).join(" ") : "";
+  } catch (e) {
+    $("stato").textContent = "Non riesco a caricare le partite. Ricarica la pagina tra poco.";
+    $("stato").classList.add("err");
+    render([]);
+  }
+}
+carica();
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+# Sito statico, nessuna build: Netlify pubblica la cartella così com'è.
+[build]
+  publish = "."
+  command = ""
+
+# I dati cambiano a ogni partita: il browser deve sempre ricontrollarli.
+[[headers]]
+  for = "/data/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"
