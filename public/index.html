@@ -66,8 +66,7 @@ h2{font-size:1.45rem}
 .testa{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em}
 .testa::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--ball)}
 .testa.nascosta{visibility:hidden}
-/* Slancio: chi vince di fila ha la fiamma, l'altra metà si attenua */
-.meta.spenta{color:#B5C9E4}
+/* Slancio: chi vince di fila ha la fiamma */
 .fiamma{display:inline-flex;align-items:center;gap:6px;justify-self:start;background:var(--ball);color:#1B2A0A;border-radius:20px;padding:6px 14px 6px 10px;margin-top:4px;font-family:var(--display);font-size:1.4rem;font-weight:700;line-height:1.2;white-space:nowrap}
 .meta:nth-child(2) .fiamma{justify-self:end}
 .fiamma svg{width:27px;height:34px;flex:none;margin-block:-3px}
@@ -388,7 +387,7 @@ function renderPubblico() {
   // Slancio: da SERIE_MINIMA vittorie di fila la coppia "si accende"
   const sl = { a: slancio(t.a.forma), b: slancio(t.b.forma) };
   const accesa = ["a", "b"].find((k) => sl[k].attuale >= SERIE_MINIMA) || null;
-  const metà = (k) => el("div", { class: "meta" + (accesa && accesa !== k ? " spenta" : "") },
+  const metà = (k) => el("div", { class: "meta" },
     el("span", { class: capo === k ? "testa" : "testa nascosta", "aria-hidden": capo === k ? null : "true" }, "In testa"),
     el("div", { class: "nome" }, nomeDi(k)),
     el("div", { class: "giocatori" }, giocatoriDi(k)),
