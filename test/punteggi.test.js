@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { esito, leggiPartita, classifica } = require("../public/punteggi.js");
+const { esito, leggiPartita, classifica, slancio } = require("../public/punteggi.js");
 
 const v = (s1, s2) => esito(s1, s2 || null).vincitore;
 
@@ -49,4 +49,21 @@ test("classifica: 10 punti alla vittoria, 5 al pareggio", () => {
   assert.equal(t.b.pt, 5);
   assert.equal(t.a.g, 3);
   assert.deepEqual(t.a.forma, ["v", "v", "n"]);
+});
+
+test("slancio: vittorie di fila, azzerate da sconfitta e pareggio", () => {
+  assert.deepEqual(slancio([]), { attuale: 0, record: 0 });
+  assert.deepEqual(slancio(["v", "v", "v", "v"]), { attuale: 4, record: 4 });
+  assert.deepEqual(slancio(["v", "v", "v", "v", "p"]), { attuale: 0, record: 4 });
+  assert.deepEqual(slancio(["v", "v", "n", "v"]), { attuale: 1, record: 2 });
+});
+
+test("slancio: conta in ordine di data, non di inserimento", () => {
+  const t = classifica([
+    { data: "2026-11-17", set1: [2, 4], set2: null },
+    { data: "2026-11-03", set1: [4, 2], set2: null },
+    { data: "2026-11-10", set1: [5, 2], set2: null },
+  ]);
+  assert.deepEqual(slancio(t.a.forma), { attuale: 0, record: 2 });
+  assert.deepEqual(slancio(t.b.forma), { attuale: 1, record: 1 });
 });

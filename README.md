@@ -25,11 +25,13 @@ Fuori da `public/`:
 
 Vittoria 10 punti, pareggio 5. Un set è finito a 6 con due giochi di vantaggio, oppure 7-5 o 7-6. Se il secondo set non è finito vale il primo; se il primo set non è finito vince chi ha più giochi. Un set per parte è pareggio.
 
+Lo slancio conta le vittorie di fila: una sconfitta o un pareggio lo azzerano.
+
 ## Schede
 
 La pagina ha tre schede, raggiungibili dalla barra in basso (e dagli indirizzi `#classifica`, `#partite`, `#gestisci`):
 
-- **Classifica**: segnapunti e tabella.
+- **Classifica**: segnapunti e tabella. Da 2 vittorie di fila accanto alla coppia compare la fiamma; nella tabella la fiammella accanto al nome indica il record.
 - **Partite**: storico delle partite giocate e regole.
 - **Gestisci**: area riservata per aggiungere, correggere ed eliminare le partite e cambiare squadre e giocatori.
 

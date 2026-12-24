@@ -77,4 +77,16 @@ function classifica(partite) {
   return t;
 }
 
-if (typeof module !== "undefined") module.exports = { setCompleto, controllaSet, esito, leggiPartita, classifica, confrontaPartite };
+/* Slancio: vittorie consecutive. Sconfitta e pareggio lo azzerano.
+   forma è l'elenco degli esiti dal più vecchio ("v", "n", "p");
+   attuale è la serie in corso, record la più lunga di sempre. */
+function slancio(forma) {
+  let attuale = 0, record = 0;
+  for (const f of forma) {
+    attuale = f === "v" ? attuale + 1 : 0;
+    record = Math.max(record, attuale);
+  }
+  return { attuale, record };
+}
+
+if (typeof module !== "undefined") module.exports = { setCompleto, controllaSet, esito, leggiPartita, classifica, slancio, confrontaPartite };

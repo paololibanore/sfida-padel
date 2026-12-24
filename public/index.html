@@ -49,7 +49,7 @@ h2{font-size:1.45rem}
 .campo{background:var(--court);color:var(--court-ink);border-radius:14px;overflow:hidden}
 .campo-griglia{display:grid;grid-template-columns:1fr 1fr;position:relative}
 .campo-griglia::before{content:"";position:absolute;top:14px;bottom:14px;left:50%;border-left:2px solid rgba(255,255,255,.55)}
-.meta{padding:20px 18px 18px;display:grid;gap:6px;min-width:0}
+.meta{padding:20px 18px 18px;display:grid;align-content:start;gap:6px;min-width:0}
 .meta:nth-child(2){text-align:right;justify-items:end}
 .nome{font-family:var(--display);font-size:1.5rem;font-weight:700;text-transform:uppercase;line-height:1.05;overflow-wrap:anywhere}
 .giocatori{font-size:.85rem;opacity:.85;overflow-wrap:anywhere}
@@ -66,6 +66,13 @@ h2{font-size:1.45rem}
 .testa{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em}
 .testa::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--ball)}
 .testa.nascosta{visibility:hidden}
+/* Slancio: chi vince di fila ha la fiamma, l'altra metà si attenua */
+.meta.spenta{color:#B5C9E4}
+.fiamma{display:inline-flex;align-items:center;gap:6px;justify-self:start;background:var(--ball);color:#1B2A0A;border-radius:20px;padding:6px 14px 6px 10px;margin-top:4px;font-family:var(--display);font-size:1.4rem;font-weight:700;line-height:1.2;white-space:nowrap}
+.meta:nth-child(2) .fiamma{justify-self:end}
+.fiamma svg{width:27px;height:34px;flex:none;margin-block:-3px}
+.fiamma.mini{gap:3px;padding:1px 8px 1px 5px;margin:-3px 0 -3px 6px;font-size:1rem;vertical-align:middle}
+.fiamma.mini svg{width:14px;height:18px;margin-block:0}
 .campo-piede{background:var(--court-deep);padding:10px 18px;font-size:.85rem;text-align:center}
 
 /* Tabella */
@@ -76,6 +83,7 @@ th:first-child,td:first-child{text-align:left}
 thead th{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;border-bottom:1px solid var(--line)}
 tbody tr+tr td{border-top:1px solid var(--line)}
 td.pt{font-weight:700}
+@media (max-width:480px){#classifica th,#classifica td{padding-inline:6px}#classifica th:first-child,#classifica td:first-child{padding-left:12px}#classifica th:last-child,#classifica td:last-child{padding-right:12px}}
 
 /* Giocate / Regole */
 .segmenti{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px;justify-self:start}
@@ -192,6 +200,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
         <li>Un set per parte: pareggio.</li>
         <li>Primo set finito e secondo non finito (6-4, 4-3): vale il primo set.</li>
         <li>Primo set non finito (4-3): vince chi ha più giochi; a giochi pari è pareggio.</li>
+        <li>Slancio: da 2 vittorie di fila la coppia si accende con la fiamma. Una sconfitta o un pareggio la spengono. In classifica la fiammella accanto al nome indica il record di vittorie di fila.</li>
       </ul>
       <div class="nota">Nell'elenco delle partite l'asterisco (*) indica un set non finito.</div>
     </div>
@@ -359,26 +368,49 @@ for (const [id, vista] of SEGMENTI) $(id).addEventListener("click", () => {
 });
 
 /* ---------- Classifica e partite ---------- */
+const SERIE_MINIMA = 2;
+function fiamma() {
+  const NS = "http://www.w3.org/2000/svg", s = document.createElementNS(NS, "svg");
+  s.setAttribute("viewBox", "3 0 18 23"); s.setAttribute("aria-hidden", "true");
+  for (const [colore, d] of [
+    ["#D9381E", "M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67z"],
+    ["#FFD23F", "M12.4 11.2c.3 2.200-3.900 3.300-3.900 6.700 0 2 1.600 3.300 3.500 3.300s3.600-1.400 3.600-3.500c0-2.700-1.700-4.900-3.200-6.500z"],
+  ]) {
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("fill", colore); p.setAttribute("d", d); s.append(p);
+  }
+  return s;
+}
 function renderPubblico() {
   const lista = partite();
   const t = classifica(lista);
   const capo = t.a.pt === t.b.pt ? null : (t.a.pt > t.b.pt ? "a" : "b");
-  const metà = (k) => el("div", { class: "meta" },
+  // Slancio: da SERIE_MINIMA vittorie di fila la coppia "si accende"
+  const sl = { a: slancio(t.a.forma), b: slancio(t.b.forma) };
+  const accesa = ["a", "b"].find((k) => sl[k].attuale >= SERIE_MINIMA) || null;
+  const metà = (k) => el("div", { class: "meta" + (accesa && accesa !== k ? " spenta" : "") },
     el("span", { class: capo === k ? "testa" : "testa nascosta", "aria-hidden": capo === k ? null : "true" }, "In testa"),
     el("div", { class: "nome" }, nomeDi(k)),
     el("div", { class: "giocatori" }, giocatoriDi(k)),
     el("div", { class: "punti" }, String(t[k].pt), el("small", null, "PT")),
     el("div", { class: "vnp" }, t[k].v + " V · " + t[k].n + " N · " + t[k].p + " P"),
     el("div", { class: "forma", "aria-label": "Ultime partite" },
-      t[k].forma.slice(-6).map((f) => el("span", { class: "f " + f, title: { v: "Vittoria", n: "Pareggio", p: "Sconfitta" }[f] }, f.toUpperCase()))));
+      t[k].forma.slice(-6).map((f) => el("span", { class: "f " + f, title: { v: "Vittoria", n: "Pareggio", p: "Sconfitta" }[f] }, f.toUpperCase()))),
+    accesa === k ? el("div", { class: "fiamma", title: sl[k].attuale + " vittorie di fila" }, fiamma(), sl[k].attuale + " di fila") : null);
   const g = t.a.g, txt = g + (g === 1 ? " partita" : " partite");
   const piede = !g ? "Nessuna partita registrata" : !capo ? "Parità dopo " + txt : nomeDi(capo) + " avanti di " + Math.abs(t.a.pt - t.b.pt) + " punti dopo " + txt;
-  $("campo").replaceChildren(el("div", { class: "campo-griglia" }, metà("a"), metà("b")), el("div", { class: "campo-piede" }, piede));
+  const record = Math.max(sl.a.record, sl.b.record);
+  $("campo").replaceChildren(el("div", { class: "campo-griglia" }, metà("a"), metà("b")),
+    el("div", { class: "campo-piede" }, piede));
 
   const ordine = capo === "b" ? ["b", "a"] : ["a", "b"];
   $("tabella").replaceChildren(...ordine.map((k) => {
     const r = t[k], dg = r.gv - r.gp;
-    return el("tr", null, el("td", null, nomeDi(k)), el("td", { class: "pt" }, r.pt), el("td", null, r.g),
+    // Fiammella accanto al nome: la serie di vittorie più lunga di sempre (a entrambe se pari)
+    const haRecord = record >= SERIE_MINIMA && sl[k].record === record;
+    const testoRecord = "Record: " + record + " vittorie di fila";
+    return el("tr", null, el("td", null, nomeDi(k),
+      haRecord ? el("span", { class: "fiamma mini", role: "img", "aria-label": testoRecord, title: testoRecord }, fiamma(), record) : null), el("td", { class: "pt" }, r.pt), el("td", null, r.g),
       el("td", null, r.v), el("td", null, r.n), el("td", null, r.p), el("td", null, r.sv + "-" + r.sp),
       el("td", null, r.gv + "-" + r.gp + " (" + (dg > 0 ? "+" : "") + dg + ")"));
   }));
@@ -625,7 +657,7 @@ $("form-partita").addEventListener("submit", async (ev) => {
   const riga = { data: r.data, set1_a: r.set1[0], set1_b: r.set1[1] };
   if (r.set2) { riga.set2_a = r.set2[0]; riga.set2_b = r.set2[1]; }
   const nuove = [...righe];
-  if (inModifica !== null) nuove[inModifica] = riga; else nuove.push(riga);
+  if (inModifica !== null) nuove[inModifica] = riga; else nuove.unshift(riga); // in cima: a parità di data è la più recente
   const d = dataBreve(r.data), testo = r.set1.join("-") + (r.set2 ? " " + r.set2.join("-") : "");
   const ok = await salvaPartite(nuove, (inModifica !== null ? "Partita corretta: " : "Partita: ") + d.dm + " " + testo,
     inModifica !== null ? "Partita aggiornata." : "Partita registrata.");
